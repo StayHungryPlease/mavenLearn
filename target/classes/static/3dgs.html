@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3DGS 缺陷与优化方向 · 学术图解</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f2f5f9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: #1a2b3c;
+            line-height: 1.5;
+        }
+
+        .diagram-container {
+            max-width: 1400px;
+            width: 100%;
+            background: #ffffffd9;
+            backdrop-filter: blur(4px);
+            border-radius: 2.5rem;
+            padding: 2.8rem 2.5rem;
+            box-shadow: 0 25px 45px -20px #1e3a5f4d,
+                        0 8px 18px -8px #1e3a5f26,
+                        inset 0 1px 2px #ffffffcc;
+            border: 1px solid #ffffffcc;
+        }
+
+        /* 根节点 */
+        .root-title {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .root-title h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            color: #1e3a5f;
+            border-bottom: 3px solid #b3c7de;
+            display: inline-block;
+            padding: 0 1.2rem 0.8rem;
+            margin: 0;
+            line-height: 1.3;
+        }
+
+        /* 连接箭头行 (极简) */
+        .arrow-row {
+            display: flex;
+            gap: 2rem;
+            justify-content: space-between;
+            margin: 0.5rem 0 1.2rem;
+            padding: 0 1rem;
+        }
+
+        .arrow-item {
+            flex: 1;
+            text-align: center;
+            font-size: 2rem;
+            color: #6f8fb2;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        /* 三列卡片 */
+        .cards-row {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .defect-card {
+            flex: 1 1 300px;
+            background: #ffffff;
+            border-radius: 2rem;
+            padding: 2rem 1.8rem 2.2rem;
+            box-shadow: 0 15px 30px -12px #1e3a5f33,
+                        0 6px 12px -6px #1e3a5f1a,
+                        inset 0 1px 2px #ffffff;
+            border: 1px solid #e7edf6;
+            transition: box-shadow 0.2s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .defect-card:hover {
+            box-shadow: 0 25px 40px -16px #1e3a5f4d;
+        }
+
+        /* 色条 + 核心标题 (抗锯齿/几何一致性/频率域优化) */
+        .core-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .color-bar {
+            width: 0.5rem;
+            height: 2.4rem;
+            border-radius: 20px;
+            background: #3b82f6; /* 默认，各卡片单独覆盖 */
+        }
+
+        .core-title {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: #0f2b44;
+            line-height: 1.2;
+        }
+
+        /* 原始缺陷信息 (小号灰字) */
+        .defect-meta {
+            font-size: 0.95rem;
+            color: #5a738b;
+            background: #f0f4fa;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            margin-bottom: 1.4rem;
+            border: 1px solid #d9e3ef;
+            font-weight: 500;
+            display: inline-block;
+            align-self: flex-start;
+        }
+
+        /* 补充说明文字 (学术段落) */
+        .explanation {
+            font-size: 0.95rem;
+            color: #1f3b58;
+            background: #f7fafd;
+            padding: 1.2rem 1.2rem;
+            border-radius: 1.5rem;
+            margin: 1rem 0 1.3rem;
+            border-left: 4px solid #9bb5d4;
+            border-left-color: inherit; 
+            box-shadow: inset 0 1px 4px #eaf0f8;
+            line-height: 1.6;
+            text-align: justify;
+        }
+
+        /* 方法标签组 */
+        .method-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+            margin-top: 0.7rem;
+        }
+
+        .tag {
+            background: #e5ecf5;
+            border-radius: 40px;
+            padding: 0.4rem 1.2rem;
+            font-size: 0.7rem;
+            font-weight: 300;
+            color: #113355;
+            border: 1px solid #c8d6e8;
+            transition: background 0.1s;
+            letter-spacing: -0.01em;
+        }
+
+        .tag:hover {
+            background: #d6e2f0;
+        }
+
+        /* 各卡片颜色区分 */
+        .card-render .color-bar { background: #cc6b2c; }      /* 深橙 */
+        .card-geo .color-bar { background: #1f8a70; }        /* 墨绿 */
+        .card-optim .color-bar { background: #7b5aa6; }      /* 紫灰 */
+
+        .card-render .explanation { border-left-color: #cc6b2c; }
+        .card-geo .explanation { border-left-color: #1f8a70; }
+        .card-optim .explanation { border-left-color: #7b5aa6; }
+
+        /* 内链箭头 (简约) */
+        .inner-arrow {
+            text-align: center;
+            font-size: 1.7rem;
+            color: #8fa9c4;
+            margin: 0.2rem 0 0.2rem;
+            line-height: 1;
+        }
+
+        /* 微小调整 */
+        .footnote {
+            text-align: center;
+            margin-top: 2.8rem;
+            font-size: 0.9rem;
+            color: #5f7b9c;
+            border-top: 1px solid #cbdae9;
+            padding-top: 1.8rem;
+            font-weight: 400;
+        }
+
+        @media (max-width: 800px) {
+            .arrow-row { display: none; }
+            .root-title h1 { font-size: 1.8rem; }
+            .core-title { font-size: 1.7rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="diagram-container">
+        <!-- 根节点：严肃标题 -->
+        <div class="root-title">
+            <h1>提升 3DGS 渲染质量  的三个方向</h1>
+        </div>
+
+        <!-- 向下箭头行 (连接根与卡片) -->
+        <div class="arrow-row">
+            <div class="arrow-item">▼</div>
+            <div class="arrow-item">▼</div>
+            <div class="arrow-item">▼</div>
+        </div>
+
+        <!-- 三张卡片，分别对应三个方向 -->
+        <div class="cards-row">
+            <!-- 卡片 1: 抗锯齿方向 (原渲染模型缺陷) -->
+            <div class="defect-card card-render">
+                <!-- 核心标题：抗锯齿方向 -->
+                <div class="core-header">
+                    <div class="color-bar"></div>
+                    <span class="core-title">抗锯齿方向</span>
+                </div>
+                <!-- 原始缺陷信息（小字，不抢眼） -->
+                <div class="defect-meta">
+                    渲染模型缺陷 · 点采样 → 锯齿
+                </div>
+                <!-- 补充说明文字 (用户提供) -->
+                <div class="explanation">
+                    原始 3DGS 在光栅化（Rasterization）时，将每个高斯球投影到 2D 屏幕上，对每个像素点进行点采样。这违反了 Nyquist-Shannon 采样定理——当像素覆盖的场景区域大于高斯球本身时，就会产生严重的欠采样，引发锯齿。
+                </div>
+                <!-- 细分方法标签 -->
+                <div class="method-tags">
+                    <span class="tag">Mip-Splatting</span>
+                    <span class="tag">Analytic-Splatting:直接通过解析方法对像素覆盖范围内的高斯函数进行精确积分</span>
+                </div>
+            </div>
+
+            <!-- 卡片 2: 几何一致性方向 (原几何约束缺失) -->
+            <div class="defect-card card-geo">
+                <div class="core-header">
+                    <div class="color-bar"></div>
+                    <span class="core-title">几何一致性</span>
+                </div>
+                <div class="defect-meta">
+                    几何约束缺失 · 无曲面约束 → 浮游物
+                </div>
+                <div class="explanation">
+                    原始 3DGS 是一个纯粹以渲染质量（2D 光度损失）为优化目标的系统。它的每个 3D 高斯球是一个体积元素（Volumetric Primitive），没有任何几何意义的约束。
+                </div>
+                <div class="method-tags">
+                    <span class="tag">2DGS:改变原始体的几何形态（2D/平面化高斯球）</span>
+                    <span class="tag">PGSR:通过设计多层次的损失函数来强制几何一致性</span>
+                    <span class="tag">Scaffold-GS:锚点支架约束</span>
+                </div>
+            </div>
+
+            <!-- 卡片 3: 频率域优化方向 (原优化目标缺陷) -->
+            <div class="defect-card card-optim">
+                <div class="core-header">
+                    <div class="color-bar"></div>
+                    <span class="core-title">频率域优化</span>
+                </div>
+                <div class="defect-meta">
+                    优化目标缺陷 · 像素域 → 高频盲区
+                </div>
+                <div class="explanation">
+                    原始 3DGS 的训练损失是纯粹的像素空间 L1/SSIM 损失，在像素域中，图像的每个位置权重相等，系统没有区分当前已经学好的低频结构和还没学好的高频细节的能力。
+                </div>
+                <div class="method-tags">
+                    <span class="tag">FreGS:渐进式频率正则化，先学低频再学高频</span>
+                    <span class="tag">Spectral-GS:引入了谱熵（Spectral Entropy）,优先在信息量大的区域增加高斯球</span>
+                    <span class="tag">Frequency-Aware Decomposition:显式频率感知分解，低频高斯球负责建模整体结构，高频高斯球负责建模精细细节</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结构脚注 (极简) -->
+        <div class="footnote">
+            ↓ 三类根本缺陷对应三大优化方向 · 基于原始设计分析
+        </div>
+    </div>
+</body>
+</html>
