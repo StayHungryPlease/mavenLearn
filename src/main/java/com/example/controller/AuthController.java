@@ -7,10 +7,14 @@ import com.example.dto.LoginResponse;
 import com.example.entity.User;
 import com.example.mapper.UserMapper;
 import com.example.util.JwtUtil;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+@Tag(name = "认证管理", description = "登录、注册相关接口")
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -21,6 +25,10 @@ public class AuthController {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
+    @Operation(summary = "用户登录", description = "通过用户名密码登录，返回JWT Token")
     @PostMapping("/login")
     public Result<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
@@ -31,7 +39,7 @@ public class AuthController {
             return Result.error(401, "用户不存在");
         }
 
-        if (!user.getPassword().equals(request.getPassword())) {
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             return Result.error(401, "密码错误");
         }
 
@@ -40,6 +48,7 @@ public class AuthController {
         return Result.success(response);
     }
 
+    @Operation(summary = "用户注册", description = "注册新用户账号")
     @PostMapping("/register")
     public Result<String> register(@Valid @RequestBody User user) {
         QueryWrapper<User> queryWrapper = new QueryWrapper<>();
@@ -48,6 +57,7 @@ public class AuthController {
             return Result.error(400, "用户名已存在");
         }
 
+        user.setPassword(passwordEncoder.encode(user.getPassword()));
         userMapper.insert(user);
         return Result.success("注册成功");
     }
