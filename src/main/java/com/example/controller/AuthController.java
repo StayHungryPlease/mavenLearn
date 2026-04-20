@@ -1,6 +1,7 @@
 package com.example.controller;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.example.annotation.Log;
 import com.example.common.Result;
 import com.example.dto.LoginRequest;
 import com.example.dto.LoginResponse;
@@ -28,6 +29,7 @@ public class AuthController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Log(module = "认证管理", operation = "用户登录")
     @Operation(summary = "用户登录", description = "通过用户名密码登录，返回JWT Token")
     @PostMapping("/login")
     public Result<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
@@ -48,6 +50,7 @@ public class AuthController {
         return Result.success(response);
     }
 
+    @Log(module = "认证管理", operation = "用户注册")
     @Operation(summary = "用户注册", description = "注册新用户账号")
     @PostMapping("/register")
     public Result<String> register(@Valid @RequestBody User user) {

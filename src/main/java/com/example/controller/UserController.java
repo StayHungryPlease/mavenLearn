@@ -1,6 +1,7 @@
 package com.example.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.example.annotation.Log;
 import com.example.common.Result;
 import com.example.entity.User;
 import com.example.service.UserService;
@@ -24,6 +25,7 @@ public class UserController {
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+    @Log(module = "用户管理", operation = "查询所有用户")
     @Operation(summary = "获取所有用户")
     @GetMapping
     public Result<List<User>> getAllUsers() {
@@ -31,6 +33,7 @@ public class UserController {
         return Result.success(users);
     }
 
+    @Log(module = "用户管理", operation = "分页查询用户")
     @Operation(summary = "分页查询用户")
     @GetMapping("/page")
     public Result<Page<User>> getUsersByPage(
@@ -40,6 +43,7 @@ public class UserController {
         return Result.success(page);
     }
 
+    @Log(module = "用户管理", operation = "根据ID查询用户")
     @Operation(summary = "根据ID查询用户")
     @GetMapping("/{id}")
     public Result<User> getUserById(@PathVariable Long id) {
@@ -50,6 +54,7 @@ public class UserController {
         return Result.success(user);
     }
 
+    @Log(module = "用户管理", operation = "查询年龄大于指定值的用户")
     @Operation(summary = "查询年龄大于指定值的用户")
     @GetMapping("/age/gt/{age}")
     public Result<List<User>> getUsersByAgeGreaterThan(@PathVariable Integer age) {
@@ -57,6 +62,7 @@ public class UserController {
         return Result.success(users);
     }
 
+    @Log(module = "用户管理", operation = "查询年龄小于指定值的用户")
     @Operation(summary = "查询年龄小于指定值的用户")
     @GetMapping("/age/lt/{age}")
     public Result<List<User>> getUsersByAgeLessThan(@PathVariable Integer age) {
@@ -64,6 +70,7 @@ public class UserController {
         return Result.success(users);
     }
 
+    @Log(module = "用户管理", operation = "查询年龄区间内的用户")
     @Operation(summary = "查询年龄区间内的用户")
     @GetMapping("/age/between")
     public Result<List<User>> getUsersByAgeBetween(
@@ -73,6 +80,7 @@ public class UserController {
         return Result.success(users);
     }
 
+    @Log(module = "用户管理", operation = "新增用户")
     @Operation(summary = "新增用户")
     @PostMapping
     public Result<String> addUser(@Valid @RequestBody User user) {
@@ -81,6 +89,7 @@ public class UserController {
         return success ? Result.success("新增成功") : Result.error("新增失败");
     }
 
+    @Log(module = "用户管理", operation = "更新用户")
     @Operation(summary = "更新用户")
     @PutMapping
     public Result<String> updateUser(@Valid @RequestBody User user) {
@@ -91,6 +100,7 @@ public class UserController {
         return success ? Result.success("更新成功") : Result.error("更新失败");
     }
 
+    @Log(module = "用户管理", operation = "删除用户")
     @Operation(summary = "删除用户")
     @DeleteMapping("/{id}")
     public Result<String> deleteUser(@PathVariable Long id) {

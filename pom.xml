@@ -83,6 +83,12 @@
             <artifactId>spring-security-crypto</artifactId>
         </dependency>
 
+        <!-- AOP 切面编程 -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aop</artifactId>
+        </dependency>
+
         <!-- Knife4j 接口文档 -->
         <dependency>
             <groupId>com.github.xiaoymin</groupId>
